@@ -115,7 +115,8 @@ file covers working conventions, not the full reference.
   (critical over warning+info, warning over info, InfoInhibitor over
   info); without the third the whole mechanism is inert. Check what a
   live alert will actually do with
-  `kubectl exec -n observability alertmanager-kube-prometheus-stack-0 -c alertmanager -- wget -qO- 'http://localhost:9093/api/v2/alerts?active=true&inhibited=true'`
+  `curl -sk --resolve alertmanager.gs-farm.net:443:10.0.10.1 'https://alertmanager.gs-farm.net/api/v2/alerts?active=true&inhibited=true'`
+  (Since kube-prometheus-stack 96.x the Alertmanager image is distroless — no shell or `wget` in the pod, so the old `kubectl exec ... wget` form fails. The ingress path is the replacement; the `--resolve` pins the internal LB because Pi-hole's wildcard covers the name anyway.)
   and read the `receivers` field — the route matters more than the rule.
 
 - After TrueNAS interface changes, NFS may bind to only the most recently
